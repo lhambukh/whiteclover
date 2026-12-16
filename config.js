@@ -7,4 +7,4 @@
  * Example:
  *   window.WC_APP_URL = 'https://script.google.com/macros/s/AKfycbx...long code.../exec';
  */
-window.WC_APP_URL = '';
+window.WC_APP_URL = 'window.WC_APP_URL = 'https://script.google.com/macros/s/AKfycb.../exec';';
