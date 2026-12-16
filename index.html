@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>White Clover</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Plan your wedding together: budget, savings, vendors, tasks and guests.">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="White Clover">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <style>
+    :root { --ivory: #F7F5EF; --navy: #1E2B4A; --ink: #262C3A; --ink-2: #525A6B; --gold: #C6AD80; --line: #E4E0D6; }
+    html, body { margin: 0; height: 100%; background: var(--ivory); overflow: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    /* The web app does not know about the iPhone notch or home bar from inside the frame, so the frame sits between them. */
+    #app { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px);
+      width: 100%; height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); border: 0; background: var(--ivory); }
+    .home-bar { position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom, 0px); background: #fff; }
+
+    .cover { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 32px;
+      padding-top: calc(32px + env(safe-area-inset-top, 0px)); background: var(--ivory); text-align: center; transition: opacity .45s ease, visibility .45s; }
+    .cover.is-done { opacity: 0; visibility: hidden; }
+    .cover-inner { max-width: 340px; }
+    .mark { width: 72px; height: 72px; color: var(--navy); }
+    .mark .leaf { animation: breathe 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .mark .leaf:nth-child(2) { animation-delay: .15s; } .mark .leaf:nth-child(3) { animation-delay: .3s; } .mark .leaf:nth-child(4) { animation-delay: .45s; }
+    @keyframes breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .mark .leaf { animation: none; opacity: 1; } .cover { transition: none; } }
+    .name { margin: 16px 0 0; font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; font-weight: 500; font-size: 30px; letter-spacing: .02em; color: var(--navy); }
+    .note { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); min-height: 21px; }
+    .note b { color: var(--ink); font-weight: 600; }
+    .actions { margin-top: 20px; display: none; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .actions.is-on { display: flex; }
+    .btn { appearance: none; border: 0; border-radius: 12px; padding: 12px 20px; font: inherit; font-size: 15px; font-weight: 600; background: var(--navy); color: #fff; cursor: pointer; }
+    .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+    /* Install screen: shown when the page is opened in the browser instead of from the home screen. */
+    .install { position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: var(--ivory);
+      padding: calc(28px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px)); display: none; }
+    .install.is-on { display: block; }
+    .install-in { max-width: 400px; margin: 0 auto; }
+    .app-id { display: flex; align-items: center; gap: 16px; }
+    .app-id img { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 6px 18px rgba(30, 43, 74, .22); }
+    .app-id h1 { margin: 0; font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; font-weight: 500; font-size: 30px; line-height: 1.1; color: var(--navy); }
+    .app-id p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+    .lede { margin: 22px 0 18px; font-size: 16px; line-height: 1.5; }
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; padding: 15px 16px; font-size: 15px; line-height: 1.45; }
+    .steps li + li { border-top: 1px solid var(--line); }
+    .steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; }
+    .steps b { font-weight: 600; }
+    .glyph { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: 0 2px; vertical-align: -7px; border-radius: 7px; background: #EEF1F7; color: #2F66B0; }
+    .glyph svg { width: 16px; height: 16px; }
+    .hint { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .install .btn { width: 100%; margin-top: 18px; padding: 14px 20px; }
+    .link-btn { display: block; width: 100%; margin-top: 10px; padding: 12px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .link-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="cover" id="cover" role="status" aria-live="polite">
+    <div class="cover-inner">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,29)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+        <path class="leaf" d="M0,0 C-1.5,-2.5 -11,-7.5 -11,-14.5 C-11,-19.5 -7.5,-22.5 -4,-22.5 C-1.8,-22.5 -0.5,-21 0,-19.2 C0.5,-21 1.8,-22.5 4,-22.5 C7.5,-22.5 11,-19.5 11,-14.5 C11,-7.5 1.5,-2.5 0,0 Z" transform="rotate(45) translate(0,-2.4)"/>
+        <path class="leaf" d="M0,0 C-1.5,-2.5 -11,-7.5 -11,-14.5 C-11,-19.5 -7.5,-22.5 -4,-22.5 C-1.8,-22.5 -0.5,-21 0,-19.2 C0.5,-21 1.8,-22.5 4,-22.5 C7.5,-22.5 11,-19.5 11,-14.5 C11,-7.5 1.5,-2.5 0,0 Z" transform="rotate(135) translate(0,-2.4)"/>
+        <path class="leaf" d="M0,0 C-1.5,-2.5 -11,-7.5 -11,-14.5 C-11,-19.5 -7.5,-22.5 -4,-22.5 C-1.8,-22.5 -0.5,-21 0,-19.2 C0.5,-21 1.8,-22.5 4,-22.5 C7.5,-22.5 11,-19.5 11,-14.5 C11,-7.5 1.5,-2.5 0,0 Z" transform="rotate(225) translate(0,-2.4)"/>
+        <path class="leaf" d="M0,0 C-1.5,-2.5 -11,-7.5 -11,-14.5 C-11,-19.5 -7.5,-22.5 -4,-22.5 C-1.8,-22.5 -0.5,-21 0,-19.2 C0.5,-21 1.8,-22.5 4,-22.5 C7.5,-22.5 11,-19.5 11,-14.5 C11,-7.5 1.5,-2.5 0,0 Z" transform="rotate(315) translate(0,-2.4)"/>
+        <path d="M0,3 C0.8,10 2.8,17 7.5,24" stroke-linecap="round"/></g></svg>
+      <p class="name">White Clover</p>
+      <p class="note" id="note">Opening your wedding plan…</p>
+      <div class="actions" id="actions"><button class="btn" type="button" id="retry">Try again</button></div>
+    </div>
+  </div>
+  <section class="install" id="install" aria-labelledby="install-title">
+    <div class="install-in">
+      <div class="app-id"><img src="icons/apple-touch-icon.png" alt=""><div><h1 id="install-title">White Clover</h1><p>Wedding planner for the two of you</p></div></div>
+      <p class="lede">Install White Clover on your phone. It opens full screen from its own icon and keeps you signed in. No App Store needed.</p>
+      <ol class="steps" id="steps-ios" hidden>
+        <li><span>Tap <b>Share</b> <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> in Safari. On newer iPhones it is inside the <b>⋯</b> menu next to the address.</span></li>
+        <li><span>Scroll down and tap <b>Add to Home Screen</b> <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>.</span></li>
+        <li><span>Turn on <b>Open as Web App</b> if you see it, then tap <b>Add</b>.</span></li>
+        <li><span>Open <b>White Clover</b> from your Home Screen and sign in.</span></li>
+      </ol>
+      <p class="hint" id="hint-ios" hidden>No <b>Add to Home Screen</b>? You may be inside another app, such as WhatsApp or Instagram. Open this page in <b>Safari</b> first.</p>
+      <ol class="steps" id="steps-android" hidden>
+        <li><span>Tap the menu <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> in Chrome.</span></li>
+        <li><span>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</span></li>
+        <li><span>Open <b>White Clover</b> from your Home Screen and sign in.</span></li>
+      </ol>
+      <button class="btn" type="button" id="install-now" hidden>Install White Clover</button>
+      <button class="link-btn" type="button" id="install-skip">Continue in the browser</button>
+    </div>
+  </section>
+  <div class="home-bar" aria-hidden="true"></div>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var KEYS = ['wc_token'];                      // the only thing the web app may keep here: its sign-in
+    var cover = document.getElementById('cover'), note = document.getElementById('note');
+    var actions = document.getElementById('actions'), retry = document.getElementById('retry');
+    var frame = null, ready = false, slowTimer = null;
+
+    var url = String(window.WC_APP_URL || '').trim();
+    var valid = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/?#]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(url) ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[^?#]*$/.test(url);   // local test server only
+    var appOrigin = valid ? new URL(url).origin : '';
+
+    function show(html, canRetry) {
+      note.innerHTML = html;
+      actions.classList.toggle('is-on', !!canRetry);
+      cover.classList.remove('is-done');
+    }
+    function done() {
+      if (ready) return;
+      ready = true; clearTimeout(slowTimer);
+      cover.classList.add('is-done');
+    }
+    function open() {
+      if (!navigator.onLine) { show('You are offline. Connect to the internet, then try again.', true); return; }
+      ready = false;
+      show('Opening your wedding plan…', false);
+      if (frame) frame.remove();
+      frame = document.createElement('iframe');
+      frame.id = 'app';
+      frame.title = 'White Clover';
+      frame.setAttribute('allow', 'clipboard-write; fullscreen');
+      frame.addEventListener('load', function () { setTimeout(done, 9000); });   // older web app versions never say they are ready
+      frame.src = url;
+      document.body.insertBefore(frame, cover);
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(function () { if (!ready) show('This is taking longer than usual. Check your connection, then try again.', true); }, 25000);
+    }
+
+    /* Sign-in bridge. The framed web app asks this page to keep its sign-in, because iPhones forget what a framed
+       page stores. Requests are accepted only from Google's Apps Script frames inside this page, and only for the keys above. */
+    function store(k) { return 'wc_home_' + k; }
+    function fromOurFrame(src) {
+      try { return !!src && src !== window && src.top === window; } catch (e) { return false; }
+    }
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (!d || d.wc !== 'wc-shell' || !fromOurFrame(e.source)) return;
+      if (!(e.origin === appOrigin || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))) return;
+      if (d.op === 'ready') { done(); return; }
+      if (KEYS.indexOf(d.key) < 0) return;
+      try {
+        if (d.op === 'get') e.source.postMessage({ wc: 'wc-shell', op: 'value', id: d.id, value: localStorage.getItem(store(d.key)) }, e.origin);
+        else if (d.op === 'set' && typeof d.value === 'string' && d.value.length < 200) localStorage.setItem(store(d.key), d.value);
+        else if (d.op === 'del') localStorage.removeItem(store(d.key));
+      } catch (err) { /* storage unavailable: the couple simply signs in again */ }
+    });
+
+    retry.addEventListener('click', open);
+    window.addEventListener('online', function () { if (!ready) open(); });
+
+    /* Install screen. Opened from the home screen, the page runs standalone and goes straight to the app.
+       Opened in the phone's browser, it first shows how to install it (no App Store involved). */
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var q = location.search;
+    var skipped = false;
+    try { skipped = sessionStorage.getItem('wc_home_skip') === '1'; } catch (e) { skipped = false; }
+    var wantInstall = /[?&]install\b/.test(q) || (!standalone && !skipped && !/[?&]app\b/.test(q) && (isIOS || isAndroid));
+    var installEl = document.getElementById('install'), installNow = document.getElementById('install-now');
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; installNow.hidden = false; });
+    installNow.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function (c) { deferred = null; installNow.hidden = true; if (c && c.outcome === 'accepted') startApp(); });
+    });
+    document.getElementById('install-skip').addEventListener('click', function () {
+      try { sessionStorage.setItem('wc_home_skip', '1'); } catch (e) { /* not needed */ }
+      startApp();
+    });
+    window.addEventListener('appinstalled', function () { startApp(); });
+
+    function startApp() {
+      installEl.classList.remove('is-on');
+      if (frame) return;
+      if (!valid) show(url ? 'The web app address in <b>config.js</b> is not right. It should end in <b>/exec</b>.' : 'Almost there: add the web app address to <b>config.js</b>. See the README for the steps.', false);
+      else open();
+    }
+    if (wantInstall) {
+      var android = isAndroid && !isIOS;
+      document.getElementById('steps-ios').hidden = android;
+      document.getElementById('hint-ios').hidden = android || !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
+      document.getElementById('steps-android').hidden = !android;
+      installEl.classList.add('is-on');
+      cover.classList.add('is-done');
+    } else {
+      startApp();
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ });
+    }
+  })();
+  </script>
+</body>
+</html>
